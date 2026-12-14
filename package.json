@@ -47,7 +47,7 @@
     "@changesets/cli": "3.1.0",
     "@skuba-lib/changesets-changelog": "2.0.0",
     "@types/node": "22.20.7",
-    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/coverage-v8": "5.1.2",
     "fast-check": "4.11.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
@@ -55,7 +55,7 @@
     "publint": "0.3.25",
     "tsdown": "0.23.8",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   },
   "devEngines": {
     "packageManager": {
