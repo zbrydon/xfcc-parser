@@ -48,7 +48,7 @@
     "@skuba-lib/changesets-changelog": "2.0.0",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.0",
-    "fast-check": "4.10.2",
+    "fast-check": "4.11.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
