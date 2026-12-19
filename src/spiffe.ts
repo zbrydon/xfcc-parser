@@ -27,9 +27,15 @@ export interface SpiffeId {
   readonly serviceAccount: string | null;
 }
 
-// Anchored, no nested quantifiers: linear time. A trust domain is at most 255
-// bytes, per the SPIFFE-ID standard.
-const SPIFFE_ID = /^spiffe:\/\/([a-z0-9._-]{1,255})(\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*)$/;
+/** Maximum length of a trust domain in bytes, per the SPIFFE-ID standard. */
+const MAX_TRUST_DOMAIN_LENGTH = 255;
+
+// Anchored, and each repeat starts with a `.` or `/` the one before cannot
+// match: linear time. Trust domain labels are non-empty, so `.`, `..` and
+// `td.` are rejected: a consumer that drops a trailing dot would read `td.` as
+// `td`.
+const SPIFFE_ID =
+  /^spiffe:\/\/([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)(\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*)$/;
 const ISTIO_PATH = /^\/ns\/([A-Za-z0-9._-]+)\/sa\/([A-Za-z0-9._-]+)$/;
 
 const isDotSegment = (path: string): boolean =>
@@ -61,7 +67,12 @@ export const readSpiffeId = (element: XfccElement, requireSingleSan: boolean): S
   const match = uri.length > MAX_SPIFFE_ID_LENGTH ? null : SPIFFE_ID.exec(uri);
   const trustDomain = match?.[1];
   const path = match?.[2];
-  if (trustDomain === undefined || path === undefined || isDotSegment(path)) {
+  if (
+    trustDomain === undefined ||
+    trustDomain.length > MAX_TRUST_DOMAIN_LENGTH ||
+    path === undefined ||
+    isDotSegment(path)
+  ) {
     throw rejectPeer('INVALID_SPIFFE_ID');
   }
   const istio = ISTIO_PATH.exec(path);

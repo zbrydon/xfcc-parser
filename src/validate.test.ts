@@ -108,6 +108,9 @@ describe('validDns', () => {
     `${'a'.repeat(63)}.com`,
     'a.b1',
     'xn--p1ai',
+    '0x7f.com',
+    'a.0xg',
+    'a.x1',
   ])('accepts %j', (value) => {
     expect(validDns(value)).toBe(true);
   });
@@ -135,6 +138,13 @@ describe('validDns', () => {
     '123',
     'a.1',
     '*.123',
+    // WHATWG URL hosts and `inet_aton` also read `0x` plus hex as a number.
+    '0x7f.0x1',
+    '1.2.3.0x4',
+    '0x7f000001',
+    '0X7F',
+    'a.0xAbC',
+    'a.0x',
   ])('rejects %j', (value) => {
     expect(validDns(value)).toBe(false);
   });
