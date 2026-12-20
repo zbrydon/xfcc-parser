@@ -290,7 +290,8 @@ const toElement = (raw: RawElement): XfccElement => {
       // `by`/`uri` string that swallows that text, and a crafted URI SAN can
       // close it and write the rest of the element. Envoy writes `Hash=` in
       // every text element, and no other field's validator accepts the text,
-      // so this rejects every such header.
+      // so this rejects every such header. `text` is decoded: on the raw slice,
+      // an escape such as `Hash\u003d` would get past it.
       if ((key === KEY.BY || key === KEY.URI) && text.includes('Hash=')) {
         throw reject('INVALID_URI', offset);
       }

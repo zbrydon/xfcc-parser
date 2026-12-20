@@ -74,17 +74,21 @@ const isLdhLabel = (label: string): boolean =>
  * `DNS`: RFC 5280 §4.2.1.6 dNSName in RFC 1034 preferred name syntax (as
  * relaxed by RFC 1123 §2.1 to allow a leading digit, but not an all-numeric
  * top-level label), with an optional RFC 9525 §6.3 wildcard as the complete
- * leftmost label. Underscores, partial wildcards, empty labels, a trailing dot
- * and dotted-decimal names such as `1.2.3.4` are rejected.
+ * leftmost label. Underscores, partial wildcards, empty labels and a trailing
+ * dot are rejected. So is a name whose last label is all digits or `0x` plus
+ * hex digits, such as `1.2.3.4` or `0x7f.0x1`, which a WHATWG URL parser or
+ * `inet_aton` reads as an IPv4 address.
  */
 export const validDns = (value: string): boolean => {
   if (value.length > MAX_DNS_NAME_LEN) {
     return false;
   }
   const rest = value.startsWith('*.') ? value.slice(2) : value;
+  const last = value.lastIndexOf('.') + 1;
+  const isHex = value[last] === '0' && (value[last + 1] === 'x' || value[last + 1] === 'X');
   return (
     rest.split('.').every(isLdhLabel) &&
-    skip(value, value.lastIndexOf('.') + 1, DIGIT_TABLE) !== value.length
+    skip(value, isHex ? last + 2 : last, isHex ? HEX_TABLE : DIGIT_TABLE) !== value.length
   );
 };
 

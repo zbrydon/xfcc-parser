@@ -46,10 +46,11 @@ const label = fc
   )
   .map(([first, middle, last]) => `${first}${middle}${last}`);
 
-// RFC 1123 §2.1: the top-level label is never all-numeric.
+// RFC 1123 §2.1: the top-level label is never all-numeric. `validDns` also
+// rejects `0x` plus hex digits, which URL parsers read as IPv4.
 const dns = fc
   .tuple(fc.boolean(), fc.array(label, { minLength: 1, maxLength: 4 }))
-  .filter(([, labels]) => !/^[0-9]+$/.test(labels.at(-1) ?? ''))
+  .filter(([, labels]) => !/^(?:[0-9]+|0x[0-9a-f]*)$/.test(labels.at(-1) ?? ''))
   .map(([wildcard, labels]) => `${wildcard ? '*.' : ''}${labels.join('.')}`);
 
 const hash = stringOf('0123456789abcdef', 64, 64);
