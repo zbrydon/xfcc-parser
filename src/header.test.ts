@@ -270,6 +270,9 @@ describe('SAN injection', () => {
     expect(codeJson(`[{"uri":["a:,Hash=${HASH_A};URI=x","spiffe://td/admin"]}]`)).toBe(
       'INVALID_URI',
     );
+    // The check reads the decoded value, so an escape cannot hide `Hash=`.
+    expect(codeJson('[{"uri":["a:Hash\\u003db"]}]')).toBe('INVALID_URI');
+    expect(codeJson('[{"by":["a:H\\u0061sh=b"]}]')).toBe('INVALID_URI');
   });
 });
 
