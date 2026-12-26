@@ -171,8 +171,8 @@ const parseOrNull = (input: string, options: ParseOptions) =>
   orNull(() => parseXfcc(input, options));
 
 describe('round trips', () => {
-  it('parses what the text emitter writes', () => {
-    fc.assert(
+  it('parses what the text emitter writes', async () => {
+    await fc.assert(
       fc.property(fc.array(element, { minLength: 1, maxLength: 3 }), (elements) => {
         // The text format validates `Issuer` but never returns it.
         expect(parseXfcc(emitText(elements), TEXT)).toEqual(
@@ -182,8 +182,8 @@ describe('round trips', () => {
     );
   });
 
-  it('rejects a text Issuer the DN parser rejects', () => {
-    fc.assert(
+  it('rejects a text Issuer the DN parser rejects', async () => {
+    await fc.assert(
       fc.property(
         fc.array(element, { maxLength: 2 }),
         element,
@@ -201,8 +201,8 @@ describe('round trips', () => {
     );
   });
 
-  it('parses what the JSON emitter writes', () => {
-    fc.assert(
+  it('parses what the JSON emitter writes', async () => {
+    await fc.assert(
       fc.property(fc.array(element, { minLength: 1, maxLength: 3 }), (elements) => {
         const expected = elements.map((el) => ({
           ...el,
@@ -215,8 +215,8 @@ describe('round trips', () => {
     );
   });
 
-  it('decodes what the DN formatter escapes', () => {
-    fc.assert(
+  it('decodes what the DN formatter escapes', async () => {
+    await fc.assert(
       fc.property(dnRdns, (rdns) => {
         expect(parseDistinguishedName(formatDn(rdns))).toEqual(
           rdns.map((rdn) => rdn.map(([type, value]) => ({ type, value, encoding: 'string' }))),
@@ -227,8 +227,8 @@ describe('round trips', () => {
 });
 
 describe('arbitrary input', () => {
-  it('never throws anything but an XfccError', () => {
-    fc.assert(
+  it('never throws anything but an XfccError', async () => {
+    await fc.assert(
       fc.property(fc.string({ unit: 'binary', maxLength: 256 }), (input) => {
         for (const format of ['text', 'json'] as const) {
           expect(() => parseOrNull(input, { format })).not.toThrow();
@@ -238,8 +238,8 @@ describe('arbitrary input', () => {
     );
   });
 
-  it('never accepts a mutated header without the invariants holding', () => {
-    fc.assert(
+  it('never accepts a mutated header without the invariants holding', async () => {
+    await fc.assert(
       fc.property(
         fc.array(element, { minLength: 1, maxLength: 2 }),
         fc.nat(),
